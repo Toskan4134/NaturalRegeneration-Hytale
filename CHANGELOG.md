@@ -9,20 +9,19 @@ All notable changes to this project will be documented in this file.
 - Now depends on the built-in `Hytale:Beds` plugin
 
 ### Added
+- **Settings Menu**: `/nr menu` opens an in-game menu to change every option, with tooltips, HP/% selectors, validation, and "Restore defaults" and "Cancel" buttons
 - **Minimum Health**: regeneration only happens above a configurable health (`MinHealth`), absolute or percentage
-- **Sleep Boost**: regeneration is multiplied while sleeping in a bed (`SleepMultiplier`, default `2.0`, `/nr sleepmultiplier <x>`)
-- **Settings Menu**: `/nr menu` opens an in-game menu to change every option, with tooltips, HP/% selectors, validation and a "Restore defaults" and "Cancel" buttons
-- `/nr status` shows the mod version
-- **Sleep Skips Delay**: in bed, regeneration starts right away without waiting for `DelaySeconds` (`SleepSkipsDelay`, default `true`, `/nr sleepskipdelay <true/false>`)
 - **Percentage Amount**: regeneration amount accepts HP (`2`) or a percentage of max health (`2%`), via `/nr amount <value>`
-- `/nr status` shows the new options
+- **Sleep Boost**: regeneration is multiplied while sleeping in a bed (`SleepMultiplier`, default `2.0`, `/nr sleepmultiplier <x>`)
+- **Sleep Skips Delay**: in bed, regeneration starts right away without waiting for `DelaySeconds` (`SleepSkipsDelay`, default `true`, `/nr sleepskipdelay <true/false>`)
+- `/nr status` shows the mod version and the new options
 
 ### Breaking
-- Config key `AmountHP` (number) is replaced by `Amount` (text). Old configs are migrated automatically on load
 - `/nr healthcap <value>` is now `/nr healthcap --min=<value> --max=<value>` (both optional) and sets both health limits
+- Config key `AmountHP` (number) is replaced by `Amount` (text). Old configs are migrated automatically on load
 
 ### Fixed
-- Damage from one entity could reset or block another player's regeneration (tracking now uses stable entity references)
+- Damage to one entity could reset or block another player's regeneration (tracking now uses the player's UUID)
 - Only player damage is tracked now
 - Damage that another system cancels (invulnerability, friendly fire) no longer resets the regeneration delay
 - Changing worlds no longer resets the damage delay
@@ -35,6 +34,7 @@ All notable changes to this project will be documented in this file.
 
 | Option | Default | Description |
 |--------|---------|-------------|
+| `Amount` | `"1"` | Health restored per tick (`"2"` for HP, `"2%"` for percentage of max health), replaces `AmountHP` |
 | `MinHealth` | `""` | Health required to regenerate (absolute or percentage) |
 | `SleepMultiplier` | `2.0` | Regeneration multiplier while sleeping |
 | `SleepSkipsDelay` | `true` | Regenerate in bed without waiting for the damage delay |
