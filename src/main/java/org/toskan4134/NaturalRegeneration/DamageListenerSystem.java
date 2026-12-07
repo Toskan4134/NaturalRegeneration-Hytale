@@ -3,26 +3,31 @@ package org.toskan4134.NaturalRegeneration;
 import com.hypixel.hytale.component.ArchetypeChunk;
 import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.component.SystemGroup;
 import com.hypixel.hytale.component.query.Query;
-import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageEventSystem;
+import com.hypixel.hytale.server.core.modules.entity.damage.DamageModule;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 
-import javax.annotation.Nullable;
+import javax.annotation.Nonnull;
 
 /**
- * ECS system that listens for damage events to track when entities receive damage.
- * Extends DamageEventSystem to receive Damage events.
+ * Records the time of every real damage hit a player receives.
  */
 public class DamageListenerSystem extends DamageEventSystem {
 
-    private static final HytaleLogger LOGGER = HytaleLogger.forEnclosingClass();
-
-    @Nullable
+    @Nonnull
     @Override
     public Query<EntityStore> getQuery() {
-        return Query.any();
+        return PlayerRef.getComponentType();
+    }
+
+    // Inspect runs after the filter stage, so cancelled or reduced hits are already final
+    @Override
+    public SystemGroup<EntityStore> getGroup() {
+        return DamageModule.get().getInspectDamageGroup();
     }
 
     @Override
@@ -31,18 +36,9 @@ public class DamageListenerSystem extends DamageEventSystem {
                        Store<EntityStore> store,
                        CommandBuffer<EntityStore> commandBuffer,
                        Damage damage) {
-
-        // Get damage info
-        float damageAmount = damage.getAmount();
-
-        if (damageAmount <= 0) {
-            return; // Not real damage
+        if (damage.isCancelled() || damage.getAmount() <= 0) {
+            return;
         }
-
-        // Record damage in tracker
-        // entityIndex is the index of the entity that received damage
-        DamageTracker.onDamageReceived(entityIndex, damageAmount);
-
-        LOGGER.atFine().log("Entity " + entityIndex + " received " + damageAmount + " damage");
+        DamageTracker.onDamageReceived(chunk.getComponent(entityIndex, PlayerRef.getComponentType()).getUuid());
     }
 }

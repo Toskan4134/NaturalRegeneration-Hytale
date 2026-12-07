@@ -1,17 +1,18 @@
 package org.toskan4134.NaturalRegeneration;
 
+import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.event.EventRegistration;
 import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.server.core.Message;
-import com.hypixel.hytale.server.core.entity.entities.Player;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 
 import javax.annotation.Nonnull;
 
 /**
- * Listens for player join events to notify operators about available plugin updates.
- * Operators are identified as players with the wildcard "*" permission (all permissions).
+ * Tells operators about an available plugin update when they join.
  */
 public class PlayerJoinListener {
 
@@ -24,14 +25,8 @@ public class PlayerJoinListener {
         this.versionChecker = versionChecker;
     }
 
-    /**
-     * Registers the player join event listener with the plugin's event registry.
-     *
-     * @param plugin the plugin to register with
-     */
     public void register(@Nonnull JavaPlugin plugin) {
-        // Register to listen for PlayerReadyEvent (fired when player is fully loaded)
-        // Using registerGlobal since PlayerReadyEvent has a String key type
+        // Global because PlayerReadyEvent is keyed by String and we want every player
         registration = plugin.getEventRegistry().registerGlobal(
                 PlayerReadyEvent.class,
                 this::onPlayerReady
@@ -39,9 +34,6 @@ public class PlayerJoinListener {
         LOGGER.atInfo().log("Registered player join listener for update notifications");
     }
 
-    /**
-     * Unregisters the event listener.
-     */
     public void unregister() {
         if (registration != null) {
             registration.unregister();
@@ -49,29 +41,23 @@ public class PlayerJoinListener {
         }
     }
 
-    /**
-     * Called when a player is ready (fully joined).
-     *
-     * @param event the player ready event
-     */
     private void onPlayerReady(@Nonnull PlayerReadyEvent event) {
-        Player player = event.getPlayer();
+        Ref<EntityStore> entity = event.getPlayerRef();
+        PlayerRef player = entity.getStore().getComponent(entity, PlayerRef.getComponentType());
 
-        // Check if player is an operator (has wildcard permission = all permissions)
-        if (!player.hasPermission("*")) {
+        // Operators have the wildcard permission
+        if (player == null || !player.hasPermission("*")) {
             return;
         }
 
-        // Check if update is available
         if (!versionChecker.isUpdateAvailable()) {
             return;
         }
 
-        // Send update notification to the operator
         String message = versionChecker.getPlayerMessage();
         if (message != null) {
             player.sendMessage(Message.raw(message));
-            LOGGER.atInfo().log("Notified operator " + player.getDisplayName() + " about available update");
+            LOGGER.atInfo().log("Notified operator " + player.getUsername() + " about available update");
         }
     }
 }

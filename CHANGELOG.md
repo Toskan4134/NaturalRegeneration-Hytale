@@ -2,6 +2,45 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.2.0] - 2026-12-07
+
+### Changed
+- Updated to Hytale 0.7.7
+- Now depends on the built-in `Hytale:Beds` plugin
+
+### Added
+- **Minimum Health**: regeneration only happens above a configurable health (`MinHealth`), absolute or percentage
+- **Sleep Boost**: regeneration is multiplied while sleeping in a bed (`SleepMultiplier`, default `2.0`, `/nr sleepmultiplier <x>`)
+- **Settings Menu**: `/nr menu` opens an in-game menu to change every option, with tooltips, HP/% selectors, validation and a "Restore defaults" and "Cancel" buttons
+- `/nr status` shows the mod version
+- **Sleep Skips Delay**: in bed, regeneration starts right away without waiting for `DelaySeconds` (`SleepSkipsDelay`, default `true`, `/nr sleepskipdelay <true/false>`)
+- **Percentage Amount**: regeneration amount accepts HP (`2`) or a percentage of max health (`2%`), via `/nr amount <value>`
+- `/nr status` shows the new options
+
+### Breaking
+- Config key `AmountHP` (number) is replaced by `Amount` (text). Old configs are migrated automatically on load
+- `/nr healthcap <value>` is now `/nr healthcap --min=<value> --max=<value>` (both optional) and sets both health limits
+
+### Fixed
+- Damage from one entity could reset or block another player's regeneration (tracking now uses stable entity references)
+- Only player damage is tracked now
+- Damage that another system cancels (invulnerability, friendly fire) no longer resets the regeneration delay
+- Changing worlds no longer resets the damage delay
+- Invalid values in the config file are logged and replaced by their default instead of being silently ignored
+- `0%` and `0.0` disable a health limit like `0` does; values such as `NaN` or `Infinity` are rejected
+- `/nr healthcap` refuses a minimum above the maximum when both use the same unit
+- Possible crash in the join notice and in the regeneration tick when data is not ready yet
+
+### New Configuration Options
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `MinHealth` | `""` | Health required to regenerate (absolute or percentage) |
+| `SleepMultiplier` | `2.0` | Regeneration multiplier while sleeping |
+| `SleepSkipsDelay` | `true` | Regenerate in bed without waiting for the damage delay |
+
+---
+
 ## [1.1.0] - 2025-01-18
 
 ### Added

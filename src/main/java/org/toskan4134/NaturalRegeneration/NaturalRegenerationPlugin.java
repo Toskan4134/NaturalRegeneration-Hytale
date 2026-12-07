@@ -15,12 +15,7 @@ import java.util.concurrent.TimeUnit;
  * Natural health regeneration plugin.
  * Passively regenerates health after a period of time since last damage received.
  *
- * Commands:
- *   /naturalregeneration - View configuration
- *   /nr toggle - Enable/disable
- *   /nr delay <sec> - Configure delay
- *   /nr amount <hp> - Configure amount
- *   /nr interval <sec> - Configure interval
+ * Configure in-game with /nr (see NaturalRegenerationCommand).
  */
 public class NaturalRegenerationPlugin extends JavaPlugin {
 
@@ -56,7 +51,7 @@ public class NaturalRegenerationPlugin extends JavaPlugin {
         this.getEntityStoreRegistry().registerSystem(new RegenerationTickSystem(config));
 
         // Register command with config
-        this.getCommandRegistry().registerCommand(new NaturalRegenerationCommand(config));
+        this.getCommandRegistry().registerCommand(new NaturalRegenerationCommand(config, this.getManifest().getVersion().toString()));
 
         // Check for updates if enabled (initial check + every 12 hours)
         if (config.get().isCheckForUpdates()) {

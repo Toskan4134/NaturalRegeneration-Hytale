@@ -1,7 +1,7 @@
 {
     "Group": "Toskan4134",
     "Name": "NaturalRegeneration",
-    "Version": "1.1.1",
+    "Version": "1.2.0",
     "Description": "Regenerates health passively after not taking damage for a while",
     "Authors": [
         {
@@ -11,7 +11,7 @@
     "Website": "https://toskan4134.github.io",
     "ServerVersion": "*",
     "Dependencies": {
-        
+        "Hytale:Beds": "*"
     },
     "OptionalDependencies": {
         

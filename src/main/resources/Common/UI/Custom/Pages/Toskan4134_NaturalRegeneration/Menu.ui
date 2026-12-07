@@ -1,0 +1,340 @@
+$C = "../../Common.ui";
+$Sounds = "../../Sounds.ui";
+
+@RowLabel = Label {
+  Anchor: (Width: 150, Right: 10);
+  Style: (...$C.@DefaultLabelStyle, VerticalAlignment: Center);
+  TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+};
+
+@Row = Group {
+  LayoutMode: Left;
+  Anchor: (Height: 38, Bottom: 10);
+};
+
+@Column = Group {
+  LayoutMode: Top;
+  FlexWeight: 1;
+};
+
+@ColumnGap = Group {
+  Anchor: (Width: 32);
+};
+
+@SectionSeparator = Group {
+  Anchor: (Top: 6, Bottom: 16, Height: 1);
+  Background: #4a5a70;
+};
+
+@UnitDropdown = Group {
+  Anchor: (Width: 120, Left: 10);
+
+  $C.@DropdownBox #Unit {
+    Anchor: (Width: 120, Height: 32, Top: 3);
+
+    DropdownEntry {
+      Value: "HP";
+      Text: "HP";
+    }
+
+    DropdownEntry {
+      Value: "%";
+      Text: "% of max";
+    }
+  }
+};
+
+$C.@PageOverlay {
+  LayoutMode: Middle;
+
+  $C.@DecoratedContainer {
+    Anchor: (Width: 860);
+
+    #Title {
+      $C.@Title {
+        @Text = "Natural Regeneration";
+      }
+    }
+
+    #Content {
+      LayoutMode: Top;
+      Padding: (Full: 20);
+
+      // Header: logo, title, description, version and master switch
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 64, Bottom: 10);
+
+        Group {
+          Anchor: (Width: 64, Height: 64, Right: 16);
+          Background: "../../Toskan4134_NaturalRegeneration.png";
+        }
+
+        Group {
+          LayoutMode: Top;
+          FlexWeight: 1;
+
+          Label {
+            Text: "Natural Regeneration";
+            Anchor: (Height: 26);
+            Style: (FontSize: 22, RenderBold: true, TextColor: #d1dae6, VerticalAlignment: Center);
+          }
+
+          Label {
+            Text: "Heal over time after avoiding damage";
+            Anchor: (Height: 20);
+            Style: (FontSize: 15, TextColor: $C.@ColorDefaultLabel, VerticalAlignment: Center);
+          }
+
+          Label #Version {
+            Anchor: (Height: 18);
+            Style: (FontSize: 13, TextColor: $C.@ColorGrayCaption, VerticalAlignment: Center);
+          }
+        }
+
+        // The notice lives in the fixed-height header so toggling it never moves the form
+        Group #Enabled {
+          LayoutMode: Top;
+          Anchor: (Width: 210);
+
+          Group {
+            LayoutMode: Left;
+            Anchor: (Height: 30, Top: 10);
+
+            $C.@CheckBox #CheckBox {
+              Anchor: (Width: 22, Height: 22, Top: 4);
+              TooltipText: "Master switch. When off, nobody regenerates.";
+              TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+            }
+
+            Label {
+              Text: "Regeneration on";
+              Anchor: (Left: 10);
+              Style: (FontSize: 16, RenderBold: true, RenderUppercase: true, TextColor: #d1dae6, VerticalAlignment: Center);
+            }
+          }
+
+          Label #OffNotice {
+            Text: "Nobody regenerates while off";
+            Visible: false;
+            Anchor: (Height: 18, Left: 32);
+            Style: (FontSize: 12, TextColor: $C.@ColorGoldHighlight, VerticalAlignment: Center);
+          }
+        }
+      }
+
+
+      Group #Settings {
+        LayoutMode: Top;
+
+        @SectionSeparator {}
+
+        Group {
+          LayoutMode: Left;
+
+          @Column {
+            $C.@Subtitle #RegenerationTitle {
+              @Text = "Regeneration";
+            }
+
+            @Row #Delay {
+              @RowLabel #Label {
+                Text: "Delay after damage";
+                TooltipText: "Seconds without taking damage before healing starts.";
+              }
+              $C.@NumberField #Input {
+                @Anchor = (Width: 100);
+                Format: (MaxDecimalPlaces: 1, Step: 1);
+              }
+              Label #Suffix {
+                Text: "seconds";
+                Anchor: (Left: 10);
+                Style: (FontSize: 14, TextColor: $C.@ColorGrayCaption, VerticalAlignment: Center);
+              }
+            }
+
+            @Row #Interval {
+              @RowLabel #Label {
+                Text: "Heal every";
+                TooltipText: "Seconds between each heal.";
+              }
+              $C.@NumberField #Input {
+                @Anchor = (Width: 100);
+                Format: (MaxDecimalPlaces: 1, Step: 0.5);
+              }
+              Label #Suffix {
+                Text: "seconds";
+                Anchor: (Left: 10);
+                Style: (FontSize: 14, TextColor: $C.@ColorGrayCaption, VerticalAlignment: Center);
+              }
+            }
+
+            @Row #Amount {
+              @RowLabel #Label {
+                Text: "Heal amount";
+                TooltipText: "Health restored each time, as fixed HP or a percentage of max health.";
+              }
+              $C.@NumberField #Input {
+                @Anchor = (Width: 100);
+                Format: (MaxDecimalPlaces: 2, Step: 0.5);
+              }
+              @UnitDropdown {}
+            }
+          }
+
+          @ColumnGap {}
+
+          @Column {
+            $C.@Subtitle #HealthCapTitle {
+              @Text = "Health cap";
+            }
+
+            @Row #Min {
+              $C.@CheckBox #Use {
+                Anchor: (Width: 22, Height: 22, Top: 8, Right: 10);
+                TooltipText: "Only regenerate while above this health. Below it, players must eat.";
+                TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+              }
+              @RowLabel #Label {
+                Text: "Minimum";
+                Anchor: (Width: 90, Right: 10);
+                TooltipText: "Only regenerate while above this health. Below it, players must eat.";
+              }
+              $C.@NumberField #Input {
+                @Anchor = (Width: 100);
+                Format: (MaxDecimalPlaces: 1, Step: 5);
+              }
+              @UnitDropdown {}
+            }
+
+            @Row #Max {
+              $C.@CheckBox #Use {
+                Anchor: (Width: 22, Height: 22, Top: 8, Right: 10);
+                TooltipText: "Stop regenerating at this health. Food and potions can still go higher.";
+                TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+              }
+              @RowLabel #Label {
+                Text: "Maximum";
+                Anchor: (Width: 90, Right: 10);
+                TooltipText: "Stop regenerating at this health. Food and potions can still go higher.";
+              }
+              $C.@NumberField #Input {
+                @Anchor = (Width: 100);
+                Format: (MaxDecimalPlaces: 1, Step: 5);
+              }
+              @UnitDropdown {}
+            }
+
+            Label #Hint {
+              Text: "Unchecked limits are off. Percentages scale with armor bonuses.";
+              Anchor: (Top: 6);
+              Style: (FontSize: 13, TextColor: $C.@ColorGrayCaption, Wrap: true);
+            }
+          }
+        }
+
+        @SectionSeparator {}
+
+        Group {
+          LayoutMode: Left;
+
+          @Column {
+            $C.@Subtitle #SleepTitle {
+              @Text = "Sleep";
+            }
+
+            @Row #SleepMultiplier {
+              @RowLabel #Label {
+                Text: "Heal multiplier";
+                TooltipText: "Heal amount is multiplied by this while in a bed. 1 means no bonus, 0 disables healing in bed.";
+              }
+              Label #Suffix {
+                Text: "x";
+                Anchor: (Width: 14);
+                Style: (FontSize: 18, RenderBold: true, TextColor: $C.@ColorDefaultLabel, VerticalAlignment: Center);
+              }
+              $C.@NumberField #Input {
+                @Anchor = (Width: 86);
+                Format: (MaxDecimalPlaces: 2, Step: 0.5);
+              }
+            }
+
+            @Row #SleepSkipsDelay {
+              $C.@CheckBox #CheckBox {
+                Anchor: (Width: 22, Height: 22, Top: 8, Right: 10);
+              }
+              @RowLabel #Label {
+                Text: "Heal right away in bed";
+                Anchor: (Width: 300);
+                TooltipText: "Lying in a bed starts healing at once, ignoring the delay after damage.";
+              }
+            }
+          }
+
+          @ColumnGap {}
+
+          @Column {
+            $C.@Subtitle #GeneralTitle {
+              @Text = "General";
+            }
+
+            @Row #CheckForUpdates {
+              $C.@CheckBox #CheckBox {
+                Anchor: (Width: 22, Height: 22, Top: 8, Right: 10);
+              }
+              @RowLabel #Label {
+                Text: "Check for updates";
+                Anchor: (Width: 300);
+                TooltipText: "Checks GitHub and CurseForge on startup and every 12 hours, and tells operators when they join.";
+              }
+            }
+          }
+        }
+
+      }
+
+      @SectionSeparator {}
+
+      // Footer: secondary action left, feedback in the middle, main actions right
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 44);
+
+        $C.@TertiaryTextButton #ResetButton {
+          @Anchor = (Width: 200, Right: 16);
+          Text: "Restore defaults";
+          TooltipText: "Fills the form with the default values. Nothing changes until you save.";
+          TextTooltipStyle: $C.@DefaultTextTooltipStyle;
+        }
+
+        Group {
+          FlexWeight: 1;
+
+          Label #Saved {
+            Text: "Settings saved";
+            Visible: false;
+            Style: (FontSize: 15, RenderBold: true, TextColor: #7fc97f, VerticalAlignment: Center);
+          }
+
+          Label #Error {
+            Visible: false;
+            Style: (FontSize: 14, RenderBold: true, TextColor: #e06c6c, VerticalAlignment: Center, Wrap: true);
+          }
+        }
+
+        $C.@CancelTextButton #CancelButton {
+          @Anchor = (Width: 150, Left: 16, Right: 12);
+          Text: "Cancel";
+        }
+
+        $C.@TextButton #SaveButton {
+          @Sounds = $Sounds.@SaveSettings;
+          @Anchor = (Width: 150);
+          Text: "Save";
+        }
+      }
+    }
+  }
+}
+
+$C.@BackButton {}
