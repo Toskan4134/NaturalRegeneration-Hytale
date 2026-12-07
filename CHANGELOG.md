@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.2.1] - 2026-12-07
+
+### Changed
+- `HealthCap` in the config is now an object with `Min` and `Max`, matching `/nr healthcap --min --max` and the menu. Older configs are migrated automatically: `HealthCap` as text becomes `HealthCap.Max` and `MinHealth` becomes `HealthCap.Min`
+- `/nr status` shows the health cap as `min ..., max ...`
+- `Hytale:Beds` is now an optional dependency: without it the mod still loads and only the sleep options do nothing
+- README rewritten for the 1.2 features
+
+### Fixed
+- The update notice for operators kept the result of the first check, so a version released while the server was running was never announced
+- A failed update check no longer stops all later checks
+
+---
+
 ## [1.2.0] - 2026-12-07
 
 ### Changed

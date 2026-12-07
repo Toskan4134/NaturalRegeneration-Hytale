@@ -1,9 +1,11 @@
 package org.toskan4134.NaturalRegeneration;
 
+import com.hypixel.hytale.builtin.beds.BedsPlugin;
 import com.hypixel.hytale.builtin.beds.sleep.components.PlayerSleep;
 import com.hypixel.hytale.builtin.beds.sleep.components.PlayerSomnolence;
 import com.hypixel.hytale.component.ArchetypeChunk;
 import com.hypixel.hytale.component.CommandBuffer;
+import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
@@ -18,6 +20,7 @@ import com.hypixel.hytale.server.core.util.Config;
 import javax.annotation.Nonnull;
 import java.util.Collections;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.WeakHashMap;
 
@@ -29,6 +32,8 @@ public class RegenerationTickSystem extends EntityTickingSystem<EntityStore> {
     private final Config<RegenConfig> config;
     // Weak keys drop players that leave; synchronized because each world ticks on its own thread
     private final Map<Ref<EntityStore>, Float> timeAccumulators = Collections.synchronizedMap(new WeakHashMap<>());
+    // Hytale:Beds is optional: without it nobody is ever considered asleep
+    private final Optional<ComponentType<EntityStore, PlayerSomnolence>> somnolenceType = findSomnolenceType();
 
     public RegenerationTickSystem(Config<RegenConfig> config) {
         this.config = config;
@@ -82,10 +87,10 @@ public class RegenerationTickSystem extends EntityTickingSystem<EntityStore> {
     }
 
     static float healAmount(float current, float max, float amount, RegenConfig cfg) {
-        if (current < cfg.getEffectiveMinHealth(max)) {
+        if (current < cfg.getEffectiveHealthCapMin(max)) {
             return 0;
         }
-        return Math.max(0, Math.min(amount, cfg.getEffectiveHealthCap(max) - current));
+        return Math.max(0, Math.min(amount, cfg.getEffectiveHealthCapMax(max) - current));
     }
 
     private boolean intervalElapsed(Ref<EntityStore> entity, float dt, float interval) {
@@ -96,8 +101,19 @@ public class RegenerationTickSystem extends EntityTickingSystem<EntityStore> {
         return elapsed;
     }
 
-    private static boolean isSleeping(ArchetypeChunk<EntityStore> chunk, int entityIndex) {
-        PlayerSomnolence somnolence = chunk.getComponent(entityIndex, PlayerSomnolence.getComponentType());
-        return somnolence != null && !(somnolence.getSleepState() instanceof PlayerSleep.FullyAwake);
+    public boolean supportsSleep() {
+        return somnolenceType.isPresent();
+    }
+
+    private boolean isSleeping(ArchetypeChunk<EntityStore> chunk, int entityIndex) {
+        return somnolenceType
+                .map(type -> chunk.getComponent(entityIndex, type))
+                .map(somnolence -> !(somnolence.getSleepState() instanceof PlayerSleep.FullyAwake))
+                .orElse(false);
+    }
+
+    // BedsPlugin.get() is null when the plugin is missing; the type is null when it never set up
+    private static Optional<ComponentType<EntityStore, PlayerSomnolence>> findSomnolenceType() {
+        return Optional.ofNullable(BedsPlugin.get()).map(BedsPlugin::getPlayerSomnolenceComponentType);
     }
 }

@@ -88,8 +88,7 @@ public class NaturalRegenerationCommand extends AbstractCommandCollection {
                     + "Delay: " + cfg.getDelaySeconds() + " sec\n"
                     + "Amount: " + describe(cfg.getAmount()) + "\n"
                     + "Interval: " + cfg.getIntervalSeconds() + " sec\n"
-                    + "Health Cap: " + describe(cfg.getHealthCap()) + "\n"
-                    + "Min Health: " + describe(cfg.getMinHealth()) + "\n"
+                    + "Health Cap: min " + describe(cfg.getHealthCapMin()) + ", max " + describe(cfg.getHealthCapMax()) + "\n"
                     + "Sleep Multiplier: x" + cfg.getSleepMultiplier() + "\n"
                     + "Sleep Skips Delay: " + (cfg.isSleepSkipsDelay() ? "YES" : "NO")));
         }
@@ -199,8 +198,8 @@ public class NaturalRegenerationCommand extends AbstractCommandCollection {
             String max;
             try {
                 // Validate both before applying so an invalid value changes nothing
-                min = resolve(ctx.get(minArg), cfg.getMinHealth());
-                max = resolve(ctx.get(maxArg), cfg.getHealthCap());
+                min = resolve(ctx.get(minArg), cfg.getHealthCapMin());
+                max = resolve(ctx.get(maxArg), cfg.getHealthCapMax());
             } catch (IllegalArgumentException e) {
                 ctx.sendMessage(Message.raw("Invalid value. Use a positive number ('80'), a percentage ('80%') or 'none'"));
                 return;
@@ -209,10 +208,10 @@ public class NaturalRegenerationCommand extends AbstractCommandCollection {
                 ctx.sendMessage(Message.raw("Min (" + min + ") cannot be above max (" + max + ")"));
                 return;
             }
-            cfg.setMinHealth(min);
-            cfg.setHealthCap(max);
+            cfg.setHealthCapMin(min);
+            cfg.setHealthCapMax(max);
             config.save();
-            ctx.sendMessage(Message.raw("Health cap: min " + describe(cfg.getMinHealth()) + ", max " + describe(cfg.getHealthCap())));
+            ctx.sendMessage(Message.raw("Health cap: min " + describe(cfg.getHealthCapMin()) + ", max " + describe(cfg.getHealthCapMax())));
         }
 
         private static String resolve(String input, String current) {

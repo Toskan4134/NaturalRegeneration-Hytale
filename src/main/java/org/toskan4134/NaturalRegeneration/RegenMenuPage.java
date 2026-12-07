@@ -110,8 +110,8 @@ public class RegenMenuPage extends InteractiveCustomUIPage<RegenMenuData> {
         cfg.setDelaySeconds((float) data.delay);
         cfg.setIntervalSeconds((float) data.interval);
         cfg.setAmount(amount);
-        cfg.setMinHealth(min);
-        cfg.setHealthCap(max);
+        cfg.setHealthCapMin(min);
+        cfg.setHealthCapMax(max);
         cfg.setSleepMultiplier((float) data.sleepMultiplier);
         cfg.setSleepSkipsDelay(data.sleepSkipsDelay);
         cfg.setCheckForUpdates(data.checkForUpdates);
@@ -153,8 +153,8 @@ public class RegenMenuPage extends InteractiveCustomUIPage<RegenMenuData> {
         cmd.set("#Delay #Input.Value", (double) cfg.getDelaySeconds());
         cmd.set("#Interval #Input.Value", (double) cfg.getIntervalSeconds());
         writeHealthValue(cmd, "#Amount", cfg.getAmount());
-        writeLimit(cmd, "#Min", cfg.getMinHealth(), SUGGESTED_MIN);
-        writeLimit(cmd, "#Max", cfg.getHealthCap(), SUGGESTED_MAX);
+        writeLimit(cmd, "#Min", cfg.getHealthCapMin(), SUGGESTED_MIN);
+        writeLimit(cmd, "#Max", cfg.getHealthCapMax(), SUGGESTED_MAX);
         cmd.set("#SleepMultiplier #Input.Value", (double) cfg.getSleepMultiplier());
         cmd.set("#SleepSkipsDelay #CheckBox.Value", cfg.isSleepSkipsDelay());
         cmd.set("#CheckForUpdates #CheckBox.Value", cfg.isCheckForUpdates());
